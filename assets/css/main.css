@@ -71,7 +71,7 @@ time { color: var(--muted); }
 .site-name { font: 700 1.125rem/1.2 var(--display); color: var(--text); text-decoration: none; }
 .site-name:hover { text-decoration: underline; }
 .site-header nav { font-size: 1rem; }
-.site-header [aria-current] { color: var(--text); font-weight: 700; text-decoration: underline 0.16em var(--trail); }
+.site-header [aria-current] { color: var(--text); font-weight: 700; text-decoration-color: var(--trail); text-decoration-thickness: 0.16em; }
 .site-footer { margin-top: 4rem; padding-block: 1rem; border-top: 1px solid var(--hill); }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 

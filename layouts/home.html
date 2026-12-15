@@ -8,7 +8,7 @@
       <h1>Hi, I’m Merlin.</h1>
       <p class="lead">I build software people enjoy using.</p>
       <p>I’m a software engineer with ten years in cybersecurity.</p>
-      <p class="actions"><a href="/about/">About me</a> <a href="/about/#contact">Get in touch</a></p>
+      <p class="actions"><a href="/about/">About me</a>{{ with site.Params.contact }} <a href="/about/#contact">Get in touch</a>{{ end }}</p>
     </div>
     <div class="sketch">
       <svg class="night" viewBox="0 0 120 120" aria-hidden="true">
@@ -40,7 +40,7 @@
   </section>
   <section>
     <h2>How I work</h2>
-    <ul class="principles">
+    <ul class="principles" role="list">
       <li><strong>Listen first.</strong> Good software starts with the people who use it.</li>
       <li><strong>Keep it fast.</strong> Speed is part of the design.</li>
       <li><strong>Make it friendly.</strong> Clear, accessible and easy to pick up.</li>

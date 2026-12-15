@@ -253,3 +253,27 @@ func TestAboutShowsGlanceAndContact(t *testing.T) {
 	}
 	assertNotContains(t, "about", got, "/img/dog")
 }
+
+func TestNumberedCodeIsNotATable(t *testing.T) {
+	dir := mustBuild(t, map[string]string{
+		"posts/code/index.md": post("Code", past, "```go {linenos=true}\nfunc main() {}\n```"),
+	})
+	// A table grows to fit its longest line, which makes the whole page scroll.
+	assertNotContains(t, "post", readFile(t, dir, "posts/code/index.html"), "lntable")
+}
+
+func TestNoContactLinks(t *testing.T) {
+	t.Setenv("HUGO_PARAMS_CONTACT", "[]")
+	dir := mustBuild(t, firstPost())
+	home := unquoted(readFile(t, dir, "index.html"))
+	assertNotContains(t, "index.html", home, "github.com")
+	assertNotContains(t, "index.html", home, "#contact")
+}
+
+// Safari stops announcing a list as a list once its markers are removed.
+func TestUnmarkedListsKeepTheirRole(t *testing.T) {
+	home := unquoted(readFile(t, mustBuild(t, firstPost()), "index.html"))
+	for _, class := range []string{"trail", "principles", "contact"} {
+		assertContains(t, "index.html", home, "class="+class+" role=list")
+	}
+}

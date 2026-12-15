@@ -1,5 +1,5 @@
 {{- with site.Params.contact -}}
-<ul class="contact">
+<ul class="contact" role="list">
   {{- range . }}
   <li><a href="{{ .url | safeURL }}" rel="me">{{ .name }}</a></li>
   {{- end }}

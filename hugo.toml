@@ -9,6 +9,7 @@ section = ['html']
 
 [markup.highlight]
 noClasses = false
+lineNumbersInTable = false
 
 [security.exec]
 allow = ['none']
