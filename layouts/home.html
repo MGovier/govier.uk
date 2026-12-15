@@ -32,7 +32,7 @@
     {{- with $posts }}
     {{ partial "post-list.html" (first 5 .) }}
     {{- if gt (len .) 5 }}
-    <p><a href="/posts/">All posts</a></p>
+    <p><a class="more" href="/posts/">All posts</a></p>
     {{- end }}
     {{- else }}
     <p>No posts yet.</p>

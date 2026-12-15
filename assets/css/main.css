@@ -67,7 +67,7 @@ time { color: var(--muted); }
 .skip:not(:focus) { clip-path: inset(50%); }
 .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; padding-block: 1rem; }
 .site-header ul, .contact { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
-.site-header a, .site-footer a, .contact a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.site-header a, .site-footer a, .contact a, .more { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .site-name { font: 700 1.25rem/1.2 var(--display); color: var(--text); text-decoration: none; }
 .site-name:hover { text-decoration: underline; }
 .site-header [aria-current] { color: var(--text); font-weight: 700; text-decoration: underline 0.16em var(--trail); }
@@ -133,7 +133,7 @@ article h1 { margin-bottom: 0.25em; }
 article li + li { margin-top: 0.35em; }
 blockquote { margin: 0 0 1.25em; padding-left: 1.25rem; border-left: 4px solid var(--trail); }
 .trail-end { position: relative; padding-bottom: 0.25rem; display: flex; align-items: flex-end; gap: 1.5rem; margin-top: 3rem; }
-.trail-end a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-bottom: 0.75rem; }
+.trail-end a { margin-bottom: 0.75rem; }
 .trail-end::after {
   content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 6px; background: var(--trail);
   mask: url("{{ (resources.Get "img/dash-across.svg" | fingerprint).RelPermalink }}") repeat-x;
