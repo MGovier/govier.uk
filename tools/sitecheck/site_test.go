@@ -203,3 +203,34 @@ func TestHomeIntroduction(t *testing.T) {
 	assertContains(t, "index.html", home, "srcset")
 	assertNotContains(t, "index.html", home, "All posts")
 }
+
+func TestDogWaitsAtEndOfPostAndOn404(t *testing.T) {
+	dir := mustBuild(t, firstPost())
+	got := readFile(t, dir, "posts/first/index.html")
+	if strings.LastIndex(got, "/img/dog") < strings.Index(got, "Hello.") {
+		t.Error("the dog is not after the post body")
+	}
+	notFound := readFile(t, dir, "404.html")
+	assertContains(t, "404.html", notFound, "/img/dog")
+	assertContains(t, "404.html", notFound, "Page not found")
+}
+
+func TestWideTableScrollsInsideItsOwnBox(t *testing.T) {
+	dir := mustBuild(t, map[string]string{
+		"posts/table/index.md": post("Table", past, "| A | B |\n|---|---|\n| 1 | 2 |"),
+	})
+	assertContains(t, "post", readFile(t, dir, "posts/table/index.html"), "table-scroll")
+}
+
+func TestCodeHasDarkColours(t *testing.T) {
+	dir := mustBuild(t, firstPost())
+	files, err := filepath.Glob(filepath.Join(dir, "css", "*.css"))
+	if err != nil || len(files) != 1 {
+		t.Fatalf("stylesheets: %v, %v", files, err)
+	}
+	css := readFile(t, dir, "css/"+filepath.Base(files[0]))
+	dark := strings.LastIndex(css, "prefers-color-scheme:dark")
+	if dark < 0 || !strings.Contains(css[dark:], ".chroma") {
+		t.Error("no dark code colours")
+	}
+}
