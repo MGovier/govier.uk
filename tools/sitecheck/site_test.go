@@ -234,3 +234,22 @@ func TestCodeHasDarkColours(t *testing.T) {
 		t.Error("no dark code colours")
 	}
 }
+
+func TestFeedListsOnlyPosts(t *testing.T) {
+	content := firstPost()
+	content["about.md"] = "---\ntitle: About\nlayout: about\n---\nAboutBody.\n"
+	feed := readFile(t, mustBuild(t, content), "index.xml")
+	assertContains(t, "index.xml", feed, "/posts/first/")
+	assertNotContains(t, "index.xml", feed, "/about/")
+}
+
+func TestAboutShowsGlanceAndContact(t *testing.T) {
+	dir := mustBuild(t, map[string]string{
+		"about.md": "---\ntitle: About\nlayout: about\nglance:\n  - label: Background\n    value: Security\n---\nAboutBody.\n",
+	})
+	got := readFile(t, dir, "about/index.html")
+	for _, want := range []string{"AboutBody.", "<dt", "Background", "Security", "contact", "github.com/MGovier"} {
+		assertContains(t, "about", got, want)
+	}
+	assertNotContains(t, "about", got, "/img/dog")
+}

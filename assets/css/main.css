@@ -141,6 +141,16 @@ blockquote { margin: 0 0 1.25em; padding-left: 1.25rem; border-left: 4px solid v
 .dog { width: 10rem; }
 h1 + .walk { margin-top: 2rem; }
 
+/* About */
+.glance { margin: 0; padding: 1.25rem 1.5rem; border-radius: 0.5rem; background: var(--surface); }
+.glance div + div { margin-top: 0.75rem; }
+.glance dt { font-weight: 700; color: var(--accent); }
+.glance dd { margin: 0; }
+@media (min-width: 36rem) {
+  .glance div { display: grid; grid-template-columns: 8rem 1fr; }
+}
+article .contact li + li { margin-top: 0; }
+
 /* Page not found */
 .lost { position: relative; padding-top: 1.5rem; }
 .lost .wrap { position: relative; padding-bottom: 3.5rem; }
