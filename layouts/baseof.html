@@ -13,8 +13,8 @@
   {{- with site.Home.OutputFormats.Get "rss" }}
   <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">
   {{- end }}
-  {{- $icon := (resources.Get "img/dog.png").Crop "190x190 TopLeft" }}
-  {{- $icon = $icon.Resize "64x64" | resources.Copy "img/icon.png" }}
+  {{- $icon := (resources.Get "img/dog.webp").Crop "190x190 TopLeft png" }}
+  {{- $icon = $icon.Resize "64x64 png" | resources.Copy "img/icon.png" }}
   <link rel="icon" type="image/png" href="{{ $icon.RelPermalink }}">
   {{- partialCached "css.html" . }}
 </head>
