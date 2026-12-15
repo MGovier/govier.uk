@@ -1,0 +1,21 @@
+# Hugo is not covered: update tools/install-hugo.sh by hand. See docs/setup.md.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    directory: /deploy
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: gomod
+    directory: /tools/sitecheck
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

@@ -1,0 +1,8 @@
+{
+  "name": "govier-uk-deploy",
+  "private": true,
+  "description": "Pins Wrangler, which uploads the built site. Not used to build it.",
+  "dependencies": {
+    "wrangler": "4.173.1"
+  }
+}

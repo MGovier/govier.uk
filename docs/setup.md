@@ -1,0 +1,86 @@
+# Running govier.uk
+
+## First-time setup
+
+Do these in order. Steps 1 to 4 come before the first merge to `main`.
+
+1. **Secure the accounts.** Add a passkey or hardware key to GitHub, Cloudflare
+   and the domain registrar.
+2. **Set up the domain in Cloudflare.** Add govier.uk and wait until it is
+   active, then:
+   - enable DNSSEC, adding the DS record at the registrar if asked;
+   - turn on Always Use HTTPS;
+   - keep features that add scripts to pages off, including automatic Web
+     Analytics injection, Rocket Loader and Email Address Obfuscation.
+3. **Create the deploy token.** In Cloudflare's account API tokens page, create
+   a token with the `Edit Cloudflare Workers` policy, limited to this account.
+   Remove every permission that deploying a Worker with static files does not
+   need, including all DNS and zone permissions. If a deployment then reports a
+   missing permission, add only that one and record it here.
+4. **Create the GitHub environment.** In the repository settings, add an
+   environment called `production` that only `main` can deploy to. Give it two
+   secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Do not add them
+   as repository secrets, which any branch's workflow could read.
+
+   On GitHub's free plan, environments work only in public repositories, so
+   decide whether to make the repository public or pay for a plan first. If it
+   is public on the free plan, do not make it private later: GitHub would then
+   ignore the environment's secrets and protection rules.
+5. **Deploy.** Merge the first pull request. The deployment creates a Worker
+   called `govier-uk`. It has no public address yet.
+6. **Attach the domain.** In the Worker's Domains & Routes settings, add
+   `govier.uk` as a Custom Domain. If Cloudflare reports an existing DNS record
+   for `govier.uk`, check what uses it before removing it.
+7. **Redirect www.** Add a proxied DNS record for `www` (an `AAAA` record to
+   `100::` works, because the redirect answers first). Then add a redirect rule:
+   301 from `www.govier.uk` to `https://govier.uk`, keeping path and query.
+8. **Protect `main`.** Require a pull request and the `build` check, and block
+   force pushes. Like step 4, this needs a public repository or a paid plan.
+9. **Protect email.** If the domain sends no email, add these TXT records:
+   - `govier.uk`: `v=spf1 -all`
+   - `_dmarc.govier.uk`: `v=DMARC1; p=reject`
+
+   If it does send email, use the SPF, DKIM and DMARC settings from the email
+   provider instead. The records above would stop that email being delivered.
+
+Once the site works over HTTPS, raise `Strict-Transport-Security` in
+`static/_headers` from `max-age=300` to `max-age=31536000`.
+
+## Writing a post
+
+Run `make hugo` once to install the pinned Hugo. Checks also need Go.
+
+1. Create `content/posts/my-post/index.md`. The directory name becomes the
+   address, `/posts/my-post/`. Put the post's images beside it.
+
+   ```markdown
+   ---
+   title: My post
+   date: 2026-12-20
+   draft: true
+   ---
+
+   Hello.
+   ```
+
+2. Run `make serve` to preview it, including drafts and future-dated posts.
+3. Remove `draft: true`, run `make check`, and open a pull request. Merging it
+   publishes the post.
+
+If the repository is public, drafts pushed to it can be read on GitHub.
+
+A future-dated post does not publish itself. Once it is due, run the Site
+workflow on `main` from the repository's Actions tab.
+
+## Updating Hugo
+
+In `tools/install-hugo.sh`, change the version and both hashes, taken from
+`hugo_<version>_checksums.txt` on the release page. Then run `make hugo`,
+`make test` and `make check`. Dependabot proposes the other updates.
+
+## When something goes wrong
+
+- **Bad deployment:** revert the commit through a pull request.
+- **Token may have leaked:** revoke it in Cloudflare first, then create a new
+  one and update the `production` secret. Check the Worker's deployments for any
+  you do not recognise.

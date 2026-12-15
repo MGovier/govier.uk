@@ -1,0 +1,15 @@
+{{ define "main" }}
+<h1>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}</h1>
+{{- with (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+<ul class="posts">
+  {{- range . }}
+  <li>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+  </li>
+  {{- end }}
+</ul>
+{{- else }}
+<p>No posts yet.</p>
+{{- end }}
+{{ end }}
