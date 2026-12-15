@@ -15,3 +15,11 @@ allow = ['none']
 
 [security.http]
 urls = ['none']
+
+[params]
+description = 'Merlin Govier is a software engineer with ten years in cybersecurity, building things people enjoy using.'
+
+# Contact links, shown in the footer and on the About page. These are public.
+[[params.contact]]
+name = 'GitHub'
+url = 'https://github.com/MGovier'

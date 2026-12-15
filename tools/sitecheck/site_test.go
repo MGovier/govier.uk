@@ -75,6 +75,11 @@ func assertNotContains(t *testing.T, name, got, unwanted string) {
 	}
 }
 
+// unquoted drops quotes, which the minifier keeps only where it must.
+func unquoted(html string) string {
+	return strings.ReplaceAll(html, `"`, "")
+}
+
 func post(title, extra, body string) string {
 	return "---\ntitle: '" + title + "'\n" + extra + "\n---\n" + body + "\n"
 }
@@ -160,4 +165,18 @@ func TestRawHTMLFailsBuild(t *testing.T) {
 		t.Fatal("build succeeded with raw HTML in Markdown")
 	}
 	assertContains(t, "build output", strings.ToLower(out), "raw html")
+}
+
+func TestPageShell(t *testing.T) {
+	dir := mustBuild(t, firstPost())
+	home := unquoted(readFile(t, dir, "index.html"))
+	for _, want := range []string{
+		"href=#main", "id=main", "<nav", "href=/posts/", "href=/about/",
+		"<footer", "href=/index.xml", "https://github.com/MGovier",
+		"name=description", "rel=icon",
+	} {
+		assertContains(t, "index.html", home, want)
+	}
+	assertContains(t, "posts", readFile(t, dir, "posts/index.html"), "aria-current")
+	assertNotContains(t, "index.html", home, "<script")
 }
