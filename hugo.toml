@@ -1,0 +1,17 @@
+baseURL = 'https://govier.uk/'
+locale = 'en-GB'
+title = 'Merlin Govier'
+disableKinds = ['taxonomy', 'term']
+
+[outputs]
+home = ['html', 'rss']
+section = ['html']
+
+[markup.highlight]
+noClasses = false
+
+[security.exec]
+allow = ['none']
+
+[security.http]
+urls = ['none']

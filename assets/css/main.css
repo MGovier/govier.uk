@@ -1,0 +1,27 @@
+/* Placeholder styling until the visual design is agreed. */
+:root { color-scheme: light dark; }
+
+body {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+  color: light-dark(#1a1a1a, #e8e8e8);
+  background: light-dark(#fff, #161616);
+}
+
+a { color: light-dark(#0b57d0, #8ab4f8); }
+h1, h2, h3 { line-height: 1.2; }
+img { max-width: 100%; height: auto; }
+time { color: light-dark(#595959, #a6a6a6); }
+.posts { padding: 0; list-style: none; }
+.posts time { display: block; font-size: 0.875rem; }
+
+/* The syntax colours assume a light background. */
+pre { overflow-x: auto; padding: 1rem; color: #1f2328; background: #f7f7f7; }
+
+table { border-collapse: collapse; }
+th, td { padding: 0.25rem 0.75rem; border: 1px solid light-dark(#ccc, #444); }
+.align-left { text-align: left; }
+.align-center { text-align: center; }
+.align-right { text-align: right; }

@@ -1,0 +1,6 @@
+public/
+resources/
+.bin/
+.hugo_build.lock
+node_modules/
+.wrangler/
