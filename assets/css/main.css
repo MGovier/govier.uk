@@ -74,6 +74,58 @@ time { color: var(--muted); }
 .site-footer { margin-top: 4rem; padding-block: 1rem; border-top: 1px solid var(--hill); }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 
+/* Home */
+.hero { position: relative; overflow: hidden; }
+.contours { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% - 4rem); fill: none; stroke: var(--hill); stroke-width: 1.5; opacity: 0.8; }
+.hill { position: absolute; inset: auto 0 0; width: 100%; height: 12rem; fill: var(--hill); }
+.hero-grid { position: relative; display: grid; padding-block: 2rem 5rem; }
+.intro p { max-width: 32ch; }
+.lead { margin-bottom: 0.5em; font: 500 clamp(1.375rem, 1.2rem + 0.9vw, 1.75rem)/1.3 var(--display); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.actions a {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.25rem 1.25rem;
+  border: 2px solid var(--link); border-radius: 2rem; font-weight: 600; text-decoration: none;
+  background: var(--surface);
+}
+.actions a:first-child { color: var(--bg); background: var(--link); }
+.actions a:hover { text-decoration: underline; }
+.sketch { position: relative; justify-self: center; width: 220px; }
+.night { position: absolute; top: 2%; right: -12%; width: 34%; fill: light-dark(transparent, #f2e6c4); }
+.path { position: absolute; bottom: 0; left: 0; width: 100%; height: 5.25rem; overflow: visible; fill: none; stroke: var(--trail); }
+.path path { stroke-width: 6; stroke-linecap: round; stroke-dasharray: 10 14; vector-effect: non-scaling-stroke; }
+.path-wide { display: none; }
+
+@media (min-width: 48rem) {
+  .hero-grid { grid-template-columns: 1fr auto; gap: 3rem; align-items: center; }
+  .sketch { width: 290px; margin-right: 3rem; }
+  .intro { padding-bottom: 8rem; }
+  .path-wide { display: inline; }
+  .path-narrow { display: none; }
+}
+
+/* The footpath, with a waymarker for each post */
+.walk { position: relative; padding-left: 2.5rem; }
+.walk::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--trail);
+  mask: url("{{ (resources.Get "img/dash.svg" | fingerprint).RelPermalink }}") repeat-y;
+}
+.walk h2:first-child { margin-top: 0; padding-top: 1.5rem; }
+.trail { margin: 0; padding: 0; list-style: none; }
+.trail li { position: relative; padding-block: 0.5rem; }
+.trail li::before {
+  content: ""; position: absolute; top: 0.75rem; left: calc(-2.5rem - 8px); width: 22px; height: 22px;
+  border: 5px solid var(--trail); border-radius: 50%; background: var(--surface);
+}
+.trail time { display: block; font-size: 1rem; }
+.trail a { display: inline-block; min-height: 2.75rem; font: 600 1.25rem/1.35 var(--display); }
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 1.25rem 2.5rem; margin: 0; padding: 0; list-style: none; }
+.principles strong { display: block; font: 700 1.25rem/1.4 var(--display); color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .trail li::before { transition: scale 0.15s ease-out; }
+  .trail li:hover::before, .trail li:focus-within::before { scale: 1.25; }
+}
+
 /* Code and tables in posts */
 pre { overflow-x: auto; padding: 1rem; color: #1f2328; background: #f7f7f7; }
 table { border-collapse: collapse; }

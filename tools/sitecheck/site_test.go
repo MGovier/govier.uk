@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -179,4 +180,26 @@ func TestPageShell(t *testing.T) {
 	}
 	assertContains(t, "posts", readFile(t, dir, "posts/index.html"), "aria-current")
 	assertNotContains(t, "index.html", home, "<script")
+}
+
+func TestHomeShowsNewestFivePosts(t *testing.T) {
+	content := map[string]string{}
+	for i := 1; i <= 6; i++ {
+		content[fmt.Sprintf("posts/p%d/index.md", i)] =
+			post(fmt.Sprintf("Post %d", i), fmt.Sprintf("date: 2026-01-0%d", i), "Hello.")
+	}
+	dir := mustBuild(t, content)
+	home := readFile(t, dir, "index.html")
+	assertContains(t, "index.html", home, "/posts/p6/")
+	assertContains(t, "index.html", home, "/posts/p2/")
+	assertNotContains(t, "index.html", home, "/posts/p1/")
+	assertContains(t, "index.html", home, "All posts")
+	assertContains(t, "posts", readFile(t, dir, "posts/index.html"), "/posts/p1/")
+}
+
+func TestHomeIntroduction(t *testing.T) {
+	home := readFile(t, mustBuild(t, firstPost()), "index.html")
+	assertContains(t, "index.html", home, "I build software people enjoy using.")
+	assertContains(t, "index.html", home, "srcset")
+	assertNotContains(t, "index.html", home, "All posts")
 }
