@@ -1,4 +1,4 @@
-.PHONY: hugo build serve test
+.PHONY: hugo build serve test check
 
 hugo:
 	tools/install-hugo.sh
@@ -11,3 +11,6 @@ serve:
 
 test:
 	go -C tools/sitecheck test -count=1 ./...
+
+check: build
+	go -C tools/sitecheck run . -public ../../public -content ../../content
