@@ -295,6 +295,7 @@ func (c *checker) checkSource(name, source string) {
 		c.report(name, "front matter must be YAML between --- lines")
 		return
 	}
+	hasTitle, hasDate := false, false
 	for _, line := range lines[1 : end+1] {
 		m := frontMatterKey.FindStringSubmatch(line)
 		if m == nil {
@@ -304,6 +305,8 @@ func (c *checker) checkSource(name, source string) {
 		value, _, _ := strings.Cut(m[2], " #")
 		value = strings.Trim(strings.TrimSpace(value), `"'`)
 		switch key {
+		case "title":
+			hasTitle = value != ""
 		case "slug", "url":
 			c.report(name, "%s is not allowed: the directory name sets the address", key)
 		case "draft":
@@ -311,12 +314,21 @@ func (c *checker) checkSource(name, source string) {
 				c.report(name, "draft is published")
 			}
 		case "date", "publishdate", "pubdate", "published":
+			hasDate = true
 			date, err := parseDate(value)
 			if err != nil {
 				c.report(name, "cannot read %s %q: use YYYY-MM-DD", key, value)
 			} else if published && date.After(c.opts.Now) {
 				c.report(name, "published before its %s, %s", key, value)
 			}
+		}
+	}
+	if published && strings.HasPrefix(name, "posts/") && path.Base(name) != "_index.md" {
+		if !hasTitle {
+			c.report(name, "post has no title")
+		}
+		if !hasDate {
+			c.report(name, "post has no date")
 		}
 	}
 }

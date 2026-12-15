@@ -145,6 +145,9 @@ func TestProblems(t *testing.T) {
 		source("slug override", post("A", past+"\nslug: b", "x")),
 		source("url override", post("A", past+"\nurl: /b/", "x")),
 		source("future publish date", post("A", past+"\npublishDate: 2026-06-02", "x")),
+		source("no date", "---\ntitle: A\n---\nx\n"),
+		source("no title", "---\n"+past+"\n---\nx\n"),
+		source("empty title", post("", past, "x")),
 		source("unreadable date", post("A", "date: soonish", "x")),
 		change{"unpredictable name", "posts/Bad Name/index.md", func(t *testing.T, opts Options) {
 			writeFile(t, opts.ContentDir, "posts/Bad Name/index.md", post("B", past, "x"))

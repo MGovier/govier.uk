@@ -21,6 +21,11 @@ Do these in order. Steps 1 to 4 come before the first merge to `main`.
    environment called `production` that only `main` can deploy to. Give it two
    secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Do not add them
    as repository secrets, which any branch's workflow could read.
+
+   On GitHub's free plan, environments work only in public repositories, so
+   decide whether to make the repository public or pay for a plan first. If it
+   is public on the free plan, do not make it private later: GitHub would then
+   ignore the environment's secrets and protection rules.
 5. **Deploy.** Merge the first pull request. The deployment creates a Worker
    called `govier-uk`. It has no public address yet.
 6. **Attach the domain.** In the Worker's Domains & Routes settings, add
@@ -30,7 +35,7 @@ Do these in order. Steps 1 to 4 come before the first merge to `main`.
    `100::` works, because the redirect answers first). Then add a redirect rule:
    301 from `www.govier.uk` to `https://govier.uk`, keeping path and query.
 8. **Protect `main`.** Require a pull request and the `build` check, and block
-   force pushes. This may need a public repository or a paid GitHub plan.
+   force pushes. Like step 4, this needs a public repository or a paid plan.
 9. **Protect email.** If the domain sends no email, add these TXT records:
    - `govier.uk`: `v=spf1 -all`
    - `_dmarc.govier.uk`: `v=DMARC1; p=reject`
