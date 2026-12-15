@@ -43,8 +43,9 @@ Do these in order. Steps 1 to 4 come before the first merge to `main`.
    If it does send email, use the SPF, DKIM and DMARC settings from the email
    provider instead. The records above would stop that email being delivered.
 
-Once the site works over HTTPS, raise `Strict-Transport-Security` in
-`static/_headers` from `max-age=300` to `max-age=31536000`.
+`Strict-Transport-Security` is set in `static/_headers`. Keep Cloudflare's own
+HSTS setting (SSL/TLS > Edge Certificates) off, because it overrides ours. Do
+not add `includeSubDomains` or `preload` unless every subdomain supports HTTPS.
 
 ## Writing a post
 
