@@ -18,11 +18,11 @@
       {{- $sketch := resources.Get "img/merlin.png" }}
       {{- $small := $sketch.Resize "320x webp q80 photo" }}
       {{- $large := $sketch.Resize "624x webp q80 photo" }}
-      <img src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} 320w, {{ $large.RelPermalink }} 624w" sizes="(min-width: 48rem) 290px, 220px" width="{{ $large.Width }}" height="{{ $large.Height }}" fetchpriority="high" alt="Illustration of Merlin, smiling with arms folded and a backpack on, beside a curly-haired dog.">
+      <img src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} 320w, {{ $large.RelPermalink }} 624w" sizes="(min-width: 48rem) 210px, 150px" width="{{ $large.Width }}" height="{{ $large.Height }}" fetchpriority="high" alt="Illustration of Merlin, smiling with arms folded and a backpack on, beside a curly-haired dog.">
     </div>
     <svg class="path" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-      <path class="path-narrow" d="M480 0C470 60 300 40 160 50S8 70 8 100"/>
-      <path class="path-wide" d="M800 0C780 70 520 30 280 48S3 70 3 100"/>
+      <path class="path-narrow" d="M500 0C490 60 300 40 160 50S8 70 8 100"/>
+      <path class="path-wide" d="M1000 0C975 70 650 30 350 48S3 70 3 100"/>
     </svg>
   </div>
 </section>
