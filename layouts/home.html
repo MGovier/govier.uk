@@ -17,9 +17,9 @@
       </svg>
       {{- /* Shown 210 px wide, or 150 px on phones. These widths suit 1x, 2x and 3x screens. */ -}}
       {{- $sketch := resources.Get "img/merlin.webp" }}
-      {{- $small := $sketch.Resize "210x webp q75 photo" }}
-      {{- $medium := $sketch.Resize "300x webp q75 photo" }}
-      {{- $large := $sketch.Resize "450x webp q75 photo" }}
+      {{- $small := $sketch.Resize "210x webp q75 photo lanczos" }}
+      {{- $medium := $sketch.Resize "300x webp q75 photo lanczos" }}
+      {{- $large := $sketch.Resize "450x webp q75 photo lanczos" }}
       <img src="{{ $medium.RelPermalink }}" srcset="{{ $small.RelPermalink }} 210w, {{ $medium.RelPermalink }} 300w, {{ $large.RelPermalink }} 450w" sizes="(min-width: 48rem) 210px, 150px" width="{{ $large.Width }}" height="{{ $large.Height }}" fetchpriority="high" alt="Illustration of Merlin, smiling with arms folded and a backpack on, beside a curly-haired dog.">
     </div>
     <svg class="path" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
