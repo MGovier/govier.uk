@@ -22,5 +22,13 @@ description = 'Merlin Govier is a software engineer with ten years in cybersecur
 
 # Contact links, shown in the footer and on the About page. These are public.
 [[params.contact]]
+name = 'Email'
+url = 'mailto:merlin@govier.uk'
+
+[[params.contact]]
 name = 'GitHub'
 url = 'https://github.com/MGovier'
+
+[[params.contact]]
+name = 'LinkedIn'
+url = 'https://www.linkedin.com/in/merlin-govier/'
