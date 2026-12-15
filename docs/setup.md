@@ -76,7 +76,16 @@ workflow on `main` from the repository's Actions tab.
 
 In `tools/install-hugo.sh`, change the version and both hashes, taken from
 `hugo_<version>_checksums.txt` on the release page. Then run `make hugo`,
-`make test` and `make check`. Dependabot proposes the other updates.
+`make test` and `make check`.
+
+## Other updates
+
+Dependabot proposes updates to the GitHub Actions, Wrangler and the checker's
+HTML parser. Every month or two, check these by hand as well as Hugo:
+
+- Go: the `go` line in `tools/sitecheck/go.mod`
+- Node (use the LTS release): `node-version` in `.github/workflows/site.yml`
+- The runner: `runs-on` in `.github/workflows/site.yml`
 
 ## When something goes wrong
 

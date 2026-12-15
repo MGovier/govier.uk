@@ -1,4 +1,4 @@
-# Hugo is not covered: update tools/install-hugo.sh by hand. See docs/setup.md.
+# Hugo, Go, Node and the runner image are updated by hand. See docs/setup.md.
 version: 2
 updates:
   - package-ecosystem: github-actions
