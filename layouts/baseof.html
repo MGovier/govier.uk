@@ -4,19 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ .Description | default site.Params.description }}">
+  <meta name="theme-color" content="#f3f7fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1b2b" media="(prefers-color-scheme: dark)">
   {{- if ne .Kind "404" }}
   <link rel="canonical" href="{{ .Permalink }}">
   {{- end }}
   {{- with site.Home.OutputFormats.Get "rss" }}
   <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">
   {{- end }}
-  {{- $css := slice (resources.Get "css/main.css") (resources.Get "css/syntax.css") | resources.Concat "css/site.css" | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{- $icon := (resources.Get "img/dog.png").Crop "190x190 TopLeft" }}
+  {{- $icon = $icon.Resize "64x64" | resources.Copy "img/icon.png" }}
+  <link rel="icon" type="image/png" href="{{ $icon.RelPermalink }}">
+  {{- partialCached "css.html" . }}
 </head>
 <body>
-  <header><a href="/">{{ site.Title }}</a></header>
-  <main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="site-name" href="/">{{ site.Title }}</a>
+    <nav aria-label="Main">
+      <ul>
+        {{- $posts := "" }}
+        {{- if eq .Section "posts" }}{{ $posts = cond .IsSection "page" "true" }}{{ end }}
+        <li><a href="/posts/"{{ with $posts }} aria-current="{{ . }}"{{ end }}>Posts</a></li>
+        <li><a href="/about/"{{ if eq .RelPermalink "/about/" }} aria-current="page"{{ end }}>About</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
     {{- block "main" . }}{{ end }}
   </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      {{ partial "contact.html" . }}
+      <a href="/index.xml">RSS feed</a>
+    </div>
+  </footer>
 </body>
 </html>

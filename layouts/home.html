@@ -1,0 +1,51 @@
+{{ define "main" }}
+{{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+<section class="hero">
+  {{ partial "contours.html" . }}
+  {{ partial "hill.html" . }}
+  <div class="wrap hero-grid">
+    <div class="intro">
+      <h1>Hi, I’m Merlin.</h1>
+      <p class="lead">I build software people enjoy using.</p>
+      <p>I’m a software engineer with ten years in cybersecurity.</p>
+      <p class="actions"><a href="/about/">About me</a>{{ with site.Params.contact }} <a href="/about/#contact">Get in touch</a>{{ end }}</p>
+    </div>
+    <div class="sketch">
+      <svg class="night" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M70 22a34 34 0 1 0 28 50A28 28 0 0 1 70 22Z"/>
+        <circle cx="98" cy="28" r="2.5"/><circle cx="18" cy="22" r="2"/><circle cx="112" cy="52" r="1.5"/>
+      </svg>
+      {{- $sketch := resources.Get "img/merlin.png" }}
+      {{- $small := $sketch.Resize "320x webp q80 photo" }}
+      {{- $large := $sketch.Resize "624x webp q80 photo" }}
+      <img src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} 320w, {{ $large.RelPermalink }} 624w" sizes="(min-width: 48rem) 210px, 150px" width="{{ $large.Width }}" height="{{ $large.Height }}" fetchpriority="high" alt="Illustration of Merlin, smiling with arms folded and a backpack on, beside a curly-haired dog.">
+    </div>
+    <svg class="path" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="path-narrow" d="M500 0C490 60 300 40 160 50S8 70 8 100"/>
+      <path class="path-wide" d="M1000 0C975 70 650 30 350 48S3 70 3 100"/>
+    </svg>
+  </div>
+</section>
+<div class="wrap walk">
+  <section>
+    <h2>Latest posts</h2>
+    {{- with $posts }}
+    {{ partial "post-list.html" (first 5 .) }}
+    {{- if gt (len .) 5 }}
+    <p><a class="more" href="/posts/">All posts</a></p>
+    {{- end }}
+    {{- else }}
+    <p>No posts yet.</p>
+    {{- end }}
+  </section>
+  <section>
+    <h2>How I work</h2>
+    <ul class="principles" role="list">
+      <li><strong>Listen first.</strong> Good software starts with the people who use it.</li>
+      <li><strong>Keep it fast.</strong> Speed is part of the design.</li>
+      <li><strong>Make it friendly.</strong> Clear, accessible and easy to pick up.</li>
+      <li><strong>Build it to last.</strong> Reliable enough to depend on.</li>
+    </ul>
+  </section>
+</div>
+{{ end }}

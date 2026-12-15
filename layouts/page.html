@@ -1,9 +1,13 @@
 {{ define "main" }}
-<article>
+<article class="wrap prose">
   <h1>{{ .Title }}</h1>
   {{- if not .Date.IsZero }}
-  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+  <p><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>
   {{- end }}
   {{ .Content }}
 </article>
+<div class="wrap prose trail-end">
+  {{ partial "dog.html" true }}
+  <a class="more" href="/posts/">All posts</a>
+</div>
 {{ end }}

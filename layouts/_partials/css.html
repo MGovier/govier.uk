@@ -1,0 +1,13 @@
+{{- /* main.css is a template, so that it can use fingerprinted addresses. Each
+set of code colours applies to one colour scheme only, because each sets some
+colours that the other does not. */ -}}
+{{- $parts := slice (resources.Get "css/main.css" | resources.ExecuteAsTemplate "css/main-built.css" .) -}}
+{{- range $scheme, $file := dict "light" "css/syntax.css" "dark" "css/syntax-dark.css" -}}
+  {{- $rules := printf "@media (prefers-color-scheme: %s) {\n%s\n}\n" $scheme (resources.Get $file).Content -}}
+  {{- $parts = $parts | append (resources.FromString (printf "css/syntax-%s-built.css" $scheme) $rules) -}}
+{{- end -}}
+{{- $css := $parts | resources.Concat "css/site.css" | minify | fingerprint }}
+  {{- range slice "bricolage-grotesque" "atkinson-hyperlegible-next" }}
+  <link rel="preload" href="{{ (resources.Get (printf "fonts/%s.woff2" .) | fingerprint).RelPermalink }}" as="font" type="font/woff2" crossorigin>
+  {{- end }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

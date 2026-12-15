@@ -1,15 +1,12 @@
 {{ define "main" }}
-<h1>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}</h1>
-{{- with (where site.RegularPages "Section" "posts").ByDate.Reverse }}
-<ul class="posts">
-  {{- range . }}
-  <li>
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
-    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-  </li>
-  {{- end }}
-</ul>
-{{- else }}
-<p>No posts yet.</p>
-{{- end }}
+<div class="wrap listing">
+  <h1>{{ .Title }}</h1>
+  <div class="walk">
+    {{- with (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+    {{ partial "post-list.html" . }}
+    {{- else }}
+    <p>No posts yet.</p>
+    {{- end }}
+  </div>
+</div>
 {{ end }}

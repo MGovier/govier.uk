@@ -1,0 +1,18 @@
+{{ define "main" }}
+<article class="wrap prose">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  {{- with .Params.glance }}
+  <h2>At a glance</h2>
+  <dl class="glance">
+    {{- range . }}
+    <div><dt>{{ .label }}</dt><dd>{{ .value }}</dd></div>
+    {{- end }}
+  </dl>
+  {{- end }}
+  {{- with partial "contact.html" . }}
+  <h2 id="contact">Get in touch</h2>
+  {{ . }}
+  {{- end }}
+</article>
+{{ end }}

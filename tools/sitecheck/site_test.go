@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -73,6 +74,11 @@ func assertNotContains(t *testing.T, name, got, unwanted string) {
 	if strings.Contains(got, unwanted) {
 		t.Errorf("%s contains %q:\n%s", name, unwanted, got)
 	}
+}
+
+// unquoted drops quotes, which the minifier keeps only where it must.
+func unquoted(html string) string {
+	return strings.ReplaceAll(html, `"`, "")
 }
 
 func post(title, extra, body string) string {
@@ -160,4 +166,114 @@ func TestRawHTMLFailsBuild(t *testing.T) {
 		t.Fatal("build succeeded with raw HTML in Markdown")
 	}
 	assertContains(t, "build output", strings.ToLower(out), "raw html")
+}
+
+func TestPageShell(t *testing.T) {
+	dir := mustBuild(t, firstPost())
+	home := unquoted(readFile(t, dir, "index.html"))
+	for _, want := range []string{
+		"href=#main", "id=main", "<nav", "href=/posts/", "href=/about/",
+		"<footer", "href=/index.xml", "https://github.com/MGovier",
+		"name=description", "rel=icon",
+	} {
+		assertContains(t, "index.html", home, want)
+	}
+	assertContains(t, "posts", readFile(t, dir, "posts/index.html"), "aria-current")
+	assertNotContains(t, "index.html", home, "<script")
+}
+
+func TestHomeShowsNewestFivePosts(t *testing.T) {
+	content := map[string]string{}
+	for i := 1; i <= 6; i++ {
+		content[fmt.Sprintf("posts/p%d/index.md", i)] =
+			post(fmt.Sprintf("Post %d", i), fmt.Sprintf("date: 2026-01-0%d", i), "Hello.")
+	}
+	dir := mustBuild(t, content)
+	home := readFile(t, dir, "index.html")
+	assertContains(t, "index.html", home, "/posts/p6/")
+	assertContains(t, "index.html", home, "/posts/p2/")
+	assertNotContains(t, "index.html", home, "/posts/p1/")
+	assertContains(t, "index.html", home, "All posts")
+	assertContains(t, "posts", readFile(t, dir, "posts/index.html"), "/posts/p1/")
+}
+
+func TestHomeIntroduction(t *testing.T) {
+	home := readFile(t, mustBuild(t, firstPost()), "index.html")
+	assertContains(t, "index.html", home, "I build software people enjoy using.")
+	assertContains(t, "index.html", home, "srcset")
+	assertNotContains(t, "index.html", home, "All posts")
+}
+
+func TestDogWaitsAtEndOfPostAndOn404(t *testing.T) {
+	dir := mustBuild(t, firstPost())
+	got := readFile(t, dir, "posts/first/index.html")
+	if strings.LastIndex(got, "/img/dog") < strings.Index(got, "Hello.") {
+		t.Error("the dog is not after the post body")
+	}
+	notFound := readFile(t, dir, "404.html")
+	assertContains(t, "404.html", notFound, "/img/dog")
+	assertContains(t, "404.html", notFound, "Page not found")
+}
+
+func TestWideTableScrollsInsideItsOwnBox(t *testing.T) {
+	dir := mustBuild(t, map[string]string{
+		"posts/table/index.md": post("Table", past, "| A | B |\n|---|---|\n| 1 | 2 |"),
+	})
+	assertContains(t, "post", readFile(t, dir, "posts/table/index.html"), "table-scroll")
+}
+
+func TestCodeHasDarkColours(t *testing.T) {
+	dir := mustBuild(t, firstPost())
+	files, err := filepath.Glob(filepath.Join(dir, "css", "*.css"))
+	if err != nil || len(files) != 1 {
+		t.Fatalf("stylesheets: %v, %v", files, err)
+	}
+	css := readFile(t, dir, "css/"+filepath.Base(files[0]))
+	dark := strings.LastIndex(css, "prefers-color-scheme:dark")
+	if dark < 0 || !strings.Contains(css[dark:], ".chroma") {
+		t.Error("no dark code colours")
+	}
+}
+
+func TestFeedListsOnlyPosts(t *testing.T) {
+	content := firstPost()
+	content["about.md"] = "---\ntitle: About\nlayout: about\n---\nAboutBody.\n"
+	feed := readFile(t, mustBuild(t, content), "index.xml")
+	assertContains(t, "index.xml", feed, "/posts/first/")
+	assertNotContains(t, "index.xml", feed, "/about/")
+}
+
+func TestAboutShowsGlanceAndContact(t *testing.T) {
+	dir := mustBuild(t, map[string]string{
+		"about.md": "---\ntitle: About\nlayout: about\nglance:\n  - label: Background\n    value: Security\n---\nAboutBody.\n",
+	})
+	got := readFile(t, dir, "about/index.html")
+	for _, want := range []string{"AboutBody.", "<dt", "Background", "Security", "contact", "github.com/MGovier"} {
+		assertContains(t, "about", got, want)
+	}
+	assertNotContains(t, "about", got, "/img/dog")
+}
+
+func TestNumberedCodeIsNotATable(t *testing.T) {
+	dir := mustBuild(t, map[string]string{
+		"posts/code/index.md": post("Code", past, "```go {linenos=true}\nfunc main() {}\n```"),
+	})
+	// A table grows to fit its longest line, which makes the whole page scroll.
+	assertNotContains(t, "post", readFile(t, dir, "posts/code/index.html"), "lntable")
+}
+
+func TestNoContactLinks(t *testing.T) {
+	t.Setenv("HUGO_PARAMS_CONTACT", "[]")
+	dir := mustBuild(t, firstPost())
+	home := unquoted(readFile(t, dir, "index.html"))
+	assertNotContains(t, "index.html", home, "github.com")
+	assertNotContains(t, "index.html", home, "#contact")
+}
+
+// Safari stops announcing a list as a list once its markers are removed.
+func TestUnmarkedListsKeepTheirRole(t *testing.T) {
+	home := unquoted(readFile(t, mustBuild(t, firstPost()), "index.html"))
+	for _, class := range []string{"trail", "principles", "contact"} {
+		assertContains(t, "index.html", home, "class="+class+" role=list")
+	}
 }
