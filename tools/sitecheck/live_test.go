@@ -28,6 +28,7 @@ func liveSite(t *testing.T, opts *Options, edit func(w http.ResponseWriter, r *h
 			body, _ = os.ReadFile(filepath.Join(opts.PublicDir, "404.html"))
 		}
 		w.Header().Set("Content-Security-Policy", testCSP)
+		w.Header().Set("Strict-Transport-Security", "max-age=15552000; includeSubDomains; preload")
 		if edit != nil {
 			body = edit(w, r, body)
 		}
@@ -131,6 +132,24 @@ func TestLiveProblems(t *testing.T) {
 			},
 			want: []string{`/: Content-Security-Policy header is "default-src *", want "default-src 'none'"`},
 		},
+		"short HSTS": {
+			edit: func(w http.ResponseWriter, r *http.Request, body []byte) []byte {
+				if r.URL.Path == "/" {
+					w.Header().Set("Strict-Transport-Security", "max-age=86400")
+				}
+				return body
+			},
+			want: []string{"/: Strict-Transport-Security max-age is 86400, want at least 15552000"},
+		},
+		"no HSTS": {
+			edit: func(w http.ResponseWriter, r *http.Request, body []byte) []byte {
+				if r.URL.Path == "/img.png" {
+					w.Header().Del("Strict-Transport-Security")
+				}
+				return body
+			},
+			want: []string{"/img.png: no Strict-Transport-Security header"},
+		},
 		"redirect": {
 			edit: func(w http.ResponseWriter, r *http.Request, body []byte) []byte {
 				if r.URL.Path == "/index.xml" {
@@ -165,6 +184,36 @@ func TestLiveMissingPageFound(t *testing.T) {
 	want := opts.BaseURL + "sitecheck-missing-page/: status 200, want 404"
 	if !slices.Contains(got, want) {
 		t.Errorf("got %q, want it to include %q", got, want)
+	}
+}
+
+func TestHSTSDiffersFromHeadersFile(t *testing.T) {
+	opts := validSite(t)
+	writeFile(t, opts.PublicDir, "_headers", "/*\n  Content-Security-Policy: "+testCSP+"\n  Strict-Transport-Security: max-age=31536000\n")
+	client := liveSite(t, &opts, nil) // serves Cloudflare's six-month value
+	if got := checkLive(t, opts, client); len(got) != 0 {
+		t.Errorf("unexpected problems: %q", got)
+	}
+}
+
+func TestCheckHSTS(t *testing.T) {
+	for _, tc := range []struct {
+		values []string
+		ok     bool
+	}{
+		{[]string{"max-age=31536000"}, true},
+		{[]string{"max-age=15552000; includeSubDomains; preload"}, true},
+		{[]string{`includeSubDomains; Max-Age="63072000"`}, true},
+		{[]string{"max-age=15551999"}, false},
+		{[]string{"max-age=0"}, false},
+		{[]string{"includeSubDomains"}, false},
+		{[]string{"x-max-age=31536000"}, false},
+		{[]string{"max-age=31536000", "max-age=31536000"}, false},
+		{nil, false},
+	} {
+		if got := checkHSTS(tc.values) == ""; got != tc.ok {
+			t.Errorf("%q: ok = %v, want %v", tc.values, got, tc.ok)
+		}
 	}
 }
 

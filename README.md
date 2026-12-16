@@ -44,7 +44,8 @@ Every pull request runs the `build` job, which tests, builds and checks the
 site. Merging to `main` runs it again, then the `deploy` job uploads that exact
 build to Cloudflare. Finally the `verify` job fetches every file from
 https://govier.uk as a browser would, and fails if anything differs from the
-build or lacks a header from `static/_headers`. Cloudflare settings can change
+build or lacks a header from `static/_headers`. Cloudflare may set its own
+HSTS header, but its max-age must be at least six months. Cloudflare settings can change
 pages on the way to the browser, for example by adding an analytics script that
 the Content Security Policy then blocks, and the build cannot see that. `main` accepts changes only through pull requests, so
 merging is publishing.

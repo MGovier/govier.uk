@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -30,7 +31,8 @@ const missingPath = "/sitecheck-missing-page/"
 
 // CheckLive compares the live site at opts.BaseURL with the build in
 // opts.PublicDir. Every file must be served exactly as built, with the headers
-// that _headers gives it, so that nothing added on the way to the browser, such
+// that _headers gives it, except that any long Strict-Transport-Security
+// header will do, so that nothing added on the way to the browser, such
 // as a script, goes unnoticed. It returns one message per problem, each starting
 // with the address.
 func CheckLive(opts Options, client *http.Client) ([]string, error) {
@@ -112,7 +114,13 @@ func (c *checker) checkLiveFile(client *http.Client, rules []headerRule, name, u
 	if resp.StatusCode != wantStatus {
 		report("status %d, want %d", resp.StatusCode, wantStatus)
 	}
+	if err := checkHSTS(resp.Header.Values("Strict-Transport-Security")); err != "" {
+		report("%s", err)
+	}
 	for _, h := range expectedHeaders(rules, urlPath) {
+		if h.name == "Strict-Transport-Security" {
+			continue // Cloudflare may set its own; checkHSTS checks it is long
+		}
 		if value := strings.Join(resp.Header.Values(h.name), ", "); value != h.value {
 			if value == "" {
 				report("no %s header", h.name)
@@ -148,6 +156,32 @@ func (c *checker) checkLiveFile(client *http.Client, rules []headerRule, name, u
 		report("%s", strings.TrimPrefix(p, name+": "))
 	}
 	return problems
+}
+
+// minHSTS is the shortest Strict-Transport-Security max-age accepted: about
+// six months, Cloudflare's own default for HSTS.
+const minHSTS = 15552000
+
+var hstsMaxAge = regexp.MustCompile(`(?i)(?:^|;)\s*max-age\s*=\s*"?(\d+)"?\s*(?:;|$)`)
+
+// checkHSTS accepts any single Strict-Transport-Security header, from _headers
+// or from Cloudflare, whose max-age is at least minHSTS.
+func checkHSTS(values []string) string {
+	switch len(values) {
+	case 0:
+		return "no Strict-Transport-Security header"
+	case 1:
+	default:
+		return fmt.Sprintf("%d Strict-Transport-Security headers: browsers use only the first", len(values))
+	}
+	m := hstsMaxAge.FindStringSubmatch(values[0])
+	if m == nil {
+		return fmt.Sprintf("Strict-Transport-Security header %q has no max-age", values[0])
+	}
+	if age, err := strconv.Atoi(m[1]); err != nil || age < minHSTS {
+		return fmt.Sprintf("Strict-Transport-Security max-age is %s, want at least %d", m[1], minHSTS)
+	}
+	return ""
 }
 
 func describeTag(n *html.Node) string {
