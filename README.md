@@ -14,6 +14,7 @@ make hugo    # install the pinned, checksum-verified Hugo to .bin/
 make serve   # preview at http://localhost:1313, including drafts
 make test    # test the templates and the checker
 make check   # build the production site and check the result
+make verify  # after a deployment: check the live site serves that build
 ```
 
 Run `make test` and `make check` before opening a pull request. To write a post,
@@ -30,7 +31,7 @@ see [Writing a post](docs/setup.md#writing-a-post).
 | `static/_headers` | Security headers, including the Content Security Policy |
 | `hugo.toml` | Site configuration |
 | `tools/install-hugo.sh` | The pinned Hugo version and its checksums |
-| `tools/sitecheck/` | Go program that checks the built site, and all the tests |
+| `tools/sitecheck/` | Go program that checks the built site and the live site, and all the tests |
 | `wrangler.jsonc`, `deploy/` | Cloudflare configuration and the pinned Wrangler |
 | `.github/workflows/site.yml` | Build and deploy pipeline |
 | `docs/setup.md` | Account setup, writing posts, updates and recovery |
@@ -41,7 +42,11 @@ see [Writing a post](docs/setup.md#writing-a-post).
 
 Every pull request runs the `build` job, which tests, builds and checks the
 site. Merging to `main` runs it again, then the `deploy` job uploads that exact
-build to Cloudflare. `main` accepts changes only through pull requests, so
+build to Cloudflare. Finally the `verify` job fetches every file from
+https://govier.uk as a browser would, and fails if anything differs from the
+build or lacks a header from `static/_headers`. Cloudflare settings can change
+pages on the way to the browser, for example by adding an analytics script that
+the Content Security Policy then blocks, and the build cannot see that. `main` accepts changes only through pull requests, so
 merging is publishing.
 
 ## Rules to keep
