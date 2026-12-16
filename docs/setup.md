@@ -91,6 +91,16 @@ HTML parser. Every month or two, check these by hand as well as Hugo:
 ## When something goes wrong
 
 - **Bad deployment:** revert the commit through a pull request.
+- **`verify` fails:** the site is already live, so read what it reports.
+  `differs from the build` on every page, with a `<script>` from another site,
+  means a Cloudflare feature is changing pages: turn off the one named in
+  [First-time setup](#first-time-setup) step 2. A header that is wrong
+  everywhere usually means a Cloudflare zone setting is replacing the one in
+  `static/_headers`: change the setting, or update `_headers` through a pull
+  request, then re-run the workflow. HSTS is the exception: Cloudflare's own
+  HSTS setting (SSL/TLS → Edge Certificates) may replace ours, as long as its
+  max-age is at least six months (15552000 seconds). If a deployment had only just finished, the job already retried for
+  three minutes; re-run it once before looking further.
 - **Token may have leaked:** revoke it in Cloudflare first, then create a new
   one and update the `production` secret. Check the Worker's deployments for any
   you do not recognise.

@@ -1,4 +1,4 @@
-.PHONY: hugo build serve test check
+.PHONY: hugo build serve test check verify
 
 hugo:
 	tools/install-hugo.sh
@@ -14,3 +14,7 @@ test:
 
 check: build
 	go -C tools/sitecheck run . -public ../../public -content ../../content
+
+# Compare the live site with public/, after a deployment.
+verify:
+	go -C tools/sitecheck run . -public ../../public -live -wait 3m
