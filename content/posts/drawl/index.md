@@ -4,11 +4,6 @@ date: 2026-12-17
 description: Drawl is a free drawing telephone game you can play with friends at drawl.govie.rs. Here's why you should, and roughly how it's made.
 ---
 
-This is the story of a person who clicked on a blog post.
-
-You arrived here, perhaps on purpose, and saw the word "Drawl". You didn't know
-what Drawl was. That's fine. Very few people do, which is why this post exists.
-
 ## So what is Drawl?
 
 [Drawl](https://drawl.govie.rs) is a drawing telephone game. Everyone gets a
