@@ -11,20 +11,15 @@ a hat" has become "tax returns" and nobody can explain how.
 
 At the end, every chain is revealed one step at a time. You vote for the chains
 that somehow survived, and for your favourite drawing. Points are awarded.
-Points don't matter. You will want them anyway.
+Points don't matter.
 
 Up to eight people can play, and you get sixty seconds a turn. That isn't
-enough time. That's the point.
+enough time.
 
 ## The part where you play it
 
-Now, you could close this tab. Many would. They'd go back to their inbox, and
-their inbox would be exactly as they left it.
-
-Or you could go to [drawl.govie.rs](https://drawl.govie.rs), start a game, and
+You could go to [drawl.govie.rs](https://drawl.govie.rs), start a game, and
 send the five-letter code to some friends.
-
-You're still reading. Interesting. The link was right there. Twice.
 
 Not enough friends? Add a bot or two. The bots draw with an AI image model, and
 they're told to draw like someone rushing a sketch with a wobbly marker. There
