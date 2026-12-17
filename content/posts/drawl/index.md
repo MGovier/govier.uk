@@ -16,15 +16,15 @@ Points don't matter.
 Up to eight people can play, and you get sixty seconds a turn. That isn't
 enough time.
 
-## The part where you play it
+## How to play
 
-You could go to [drawl.govie.rs](https://drawl.govie.rs), start a game, and
-send the five-letter code to some friends.
+Go to [drawl.govie.rs](https://drawl.govie.rs), start a game, and send the
+five-letter code to some friends.
 
-Not enough friends? Add a bot or two. The bots draw with an AI image model, and
-they're told to draw like someone rushing a sketch with a wobbly marker. There
-is a commit in the history that just says "make AI worse". It's the best commit
-in the project.
+Not enough friends? Add a bot or two, or play on your own against the bots. They
+draw with an AI image model, and they're told to draw like someone rushing a
+sketch with a wobbly marker. There is a commit in the history that just says
+"make AI worse". It's the best commit in the project.
 
 One small catch: games can only be started from the UK, five a day, because the
 bots cost real money. Your friends can join from anywhere.
@@ -44,12 +44,3 @@ bots cost real money. Your friends can join from anywhere.
 There's no database and no accounts. Games live in memory, and when one ends,
 it's gone forever. Much like that drawing of a horse that everyone agreed was a
 dog.
-
-## The end
-
-And so you reached the bottom of the blog post. You could scroll back up and
-read it again, hoping for a different ending. It will be the same ending.
-
-Or you could [go and play Drawl](https://drawl.govie.rs).
-
-The choice, as always, is yours.
