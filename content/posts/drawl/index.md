@@ -31,6 +31,9 @@ bots cost real money. Your friends can join from anywhere.
 
 ## How it's made
 
+The code is [on GitHub](https://github.com/MGovier/drawl2), for the source code
+fans. The short version:
+
 - **The server** is written in Go. It runs the rounds, the timers and the
   scoring.
 - **Each player** holds one WebSocket open, so drawings and guesses arrive the
